@@ -1,3 +1,5 @@
+import {MyReports} from '../screens/shared/PersonalHistory';
+import {Favorites} from '../screens/shared/SavedItems';
 import React from 'react';import {ActivityIndicator,Text,View} from 'react-native';
 import {NavigationContainer,DefaultTheme} from '@react-navigation/native';import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useAuth} from '../lib/auth/AuthContext';import {OwnerTabs} from './OwnerTabs';import {VetNavigator} from './VetNavigator';import {AdminNavigator} from './AdminNavigator';
@@ -34,18 +36,22 @@ import BookVisit from '../screens/visits/BookVisitScreen';
 import Expenses from '../screens/expenses/ExpensesScreen';
 import EditProfile from '../screens/account/EditProfileScreen';
 import Settings from '../screens/account/SettingsScreen';
-import Care from '../screens/care/CareScreen';
+
 import Addresses from '../screens/account/AddressesScreen';
 const Stack=createNativeStackNavigator();
 const theme={...DefaultTheme,colors:{...DefaultTheme.colors,background:t.bg,primary:t.brand,card:t.paper,text:t.ink,border:t.border}};
 export function RootNavigator(){const {user,loading}=useAuth();if(loading)return <View style={{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:t.bg}}><ActivityIndicator color={t.brand}/><Text style={{color:t.muted,marginTop:14}}>Opening PawCare…</Text></View>;
- return <NavigationContainer theme={theme}><Stack.Navigator key={user?.role||'guest'} screenOptions={{headerShown:false}}>
+ return <NavigationContainer theme={theme}><Stack.Navigator key={user?user.role+user.id:'guest'} screenOptions={{headerShown:false}}>
  {!user?<>
- <Stack.Screen name="Login" component={LoginScreen}/><Stack.Screen name="Register" component={RegisterScreen}/><Stack.Screen name="ResetPassword" component={ResetPasswordScreen}/>
  <Stack.Screen name="ExploreGuest" component={ExploreScreen}/>
+ <Stack.Screen name="Login" component={LoginScreen}/><Stack.Screen name="Register" component={RegisterScreen}/><Stack.Screen name="ResetPassword" component={ResetPasswordScreen}/>
+
  </>:<>
  {user.role==='ADMIN'?<Stack.Screen name="AdminRoot" component={AdminNavigator}/>:user.role==='VET'?<Stack.Screen name="VetRoot" component={VetNavigator}/>:<Stack.Screen name="OwnerRoot" component={OwnerTabs}/>}
- <Stack.Screen name="CreateAdoption" component={CreateAdoption}/>
+ {user.role==='OWNER'&&<>
+ <Stack.Screen name="MyReports" component={MyReports}/>
+ <Stack.Screen name="Favorites" component={Favorites}/>
+ <Stack.Screen name="CreateAdoption"   component={CreateAdoption}/>
 <Stack.Screen name="MyApplications" component={MyApplications}/>
 <Stack.Screen name="CreateSaleListing" component={CreateSaleListing}/>
 <Stack.Screen name="MySaleListings" component={MySaleListings}/>
@@ -59,17 +65,19 @@ export function RootNavigator(){const {user,loading}=useAuth();if(loading)return
 <Stack.Screen name="EditPet" component={EditPet}/>
 <Stack.Screen name="HealthTimeline" component={HealthTimeline}/>
 <Stack.Screen name="Notifications" component={Notifications}/>
-<Stack.Screen name="ReminderSettings" component={ReminderSettings}/>
+
 <Stack.Screen name="TaskEditor" component={TaskEditor}/>
 <Stack.Screen name="Visits" component={Visits}/>
-<Stack.Screen name="VetDirectory" component={VetDirectory}/>
+
 <Stack.Screen name="BookVisit" component={BookVisit}/>
 <Stack.Screen name="Expenses" component={Expenses}/>
-<Stack.Screen name="EditProfile" component={EditProfile}/>
-<Stack.Screen name="Addresses" component={Addresses}/>
-<Stack.Screen name="Settings" component={Settings}/>
-<Stack.Screen name="Care" component={Care}/>
  </>}
+ <Stack.Screen name="EditProfile" component={EditProfile}/>
+<Stack.Screen name="Addresses" component={Addresses}/>
+<Stack.Screen name="ReminderSettings" component={ReminderSettings}/>
+<Stack.Screen name="Settings" component={Settings}/>
+ </>}
+ <Stack.Screen name="VetDirectory" component={VetDirectory}/>
  <Stack.Screen name="AdoptionList" component={AdoptionList}/>
 <Stack.Screen name="AdoptionDetails" component={AdoptionDetails}/>
 <Stack.Screen name="Marketplace" component={Marketplace}/>

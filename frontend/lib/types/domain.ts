@@ -30,7 +30,9 @@ export function rows(value:unknown):Row[] {
 export function normalizeUser(data:unknown):User {
  const r=(data??{}) as Row;
  const raw=str(r,'role','ROLE').toUpperCase();
- return { id:str(r,'id','userId','USER_ID'), email:str(r,'email','EMAIL'),
+ const id=str(r,'id','userId','USER_ID');
+ if(!/^[1-9][0-9]*$/.test(id)||!['ADMIN','VET','OWNER'].includes(raw))throw new Error('Invalid account profile.');
+ return { id, email:str(r,'email','EMAIL'),
  displayName:str(r,'displayName','DISPLAY_NAME','name')||'PawCare member',
- role:raw==='ADMIN'?'ADMIN':raw==='VET'?'VET':'OWNER',status:str(r,'status','STATUS') };
+ role:raw as Role,status:str(r,'status','STATUS').toUpperCase() };
 }

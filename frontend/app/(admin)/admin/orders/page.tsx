@@ -1,2 +1,16 @@
-import Link from 'next/link';
-export default function Page(){return <section className="page-section"><div className="page-heading"><div><span className="eyebrow">FOOD ORDER OPERATIONS</span><h1>Orders & fulfillment</h1><p>Shipping is restricted to eligible paid pet-food orders.</p></div></div><div className="panel"><h2>Administrator order index pending</h2><p>The current backend exposes customer-scoped <code>/orders</code> and order-specific shipment routes, but not an authenticated administrator-wide order listing. This screen cannot safely display all customer orders until an appropriately authorized admin query exists.</p><Link className="btn btn-secondary" href="/admin/reports">View store reports</Link></div></section>;}
+'use client';
+import {Activity} from '@/components/features/Activity';
+import {ResourceBoard} from '@/components/features/ResourceBoard';
+import {field,str} from '@/lib/types/domain';
+import {formatMoney,formatDate} from '@/lib/utils/currency';
+import {StatusBadge} from '@/components/ui/StatusBadge';
+
+export default function Page(){
+ return <><Activity area="shipping"/><ResourceBoard title="Store orders" subtitle="Review the latest 100 food orders. Order totals include unpaid orders."
+  path="/admin/orders" columns={[
+    {key:'orderNumber',label:'Order'},
+    {key:'createdAt',label:'Placed',render:row=>formatDate(field(row,'createdAt'))},
+    {key:'status',label:'Status',render:row=><StatusBadge status={str(row,'status')}/>},
+    {key:'totalMinor',label:'Total',render:row=>formatMoney(str(row,'totalMinor'),str(row,'currency'))},
+  ]}/></>;
+}

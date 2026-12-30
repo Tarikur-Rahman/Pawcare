@@ -1,1 +1,2 @@
-import {NotificationsWorkspace} from '@/components/features/NotificationsWorkspace';export default function Page(){return <NotificationsWorkspace/>;}
+import {Activity} from '@/components/features/Activity';
+import {NotificationsWorkspace} from '@/components/features/NotificationsWorkspace';export default function Page(){return <><Activity area="inbox"/><NotificationsWorkspace/></>;}

@@ -3,11 +3,13 @@ namespace PawCare.Api.Modules.Adoption;
 public sealed class AdoptionRepository(ModuleDb db)
 {
     public Task<List<Dictionary<string,object?>>> Public(CancellationToken ct)=>db.Query(@"
-        SELECT adoption_id AS ""id"",title,description,species,general_area AS ""generalArea"",posted_at AS ""postedAt""
-        FROM ADOPTION_LISTINGS WHERE status='PUBLISHED' ORDER BY posted_at DESC FETCH FIRST 50 ROWS ONLY",null,ct);
+        SELECT adoption_id AS ""id"",title,description,l.species,general_area AS ""generalArea"",posted_at AS ""postedAt"",
+        p.breed AS ""breed"",p.sex AS ""gender"",TRUNC(MONTHS_BETWEEN(SYSDATE,p.date_of_birth)/12) AS ""ageYears""
+        FROM ADOPTION_LISTINGS l LEFT JOIN pets p ON p.pet_id=l.pet_id WHERE l.status='PUBLISHED' ORDER BY posted_at DESC FETCH FIRST 50 ROWS ONLY",null,ct);
     public Task<Dictionary<string,object?>?> Detail(long id,CancellationToken ct)=>db.One(@"
-        SELECT adoption_id AS ""id"",title,description,species,general_area AS ""generalArea"",posted_at AS ""postedAt""
-        FROM ADOPTION_LISTINGS WHERE adoption_id=:id AND status='PUBLISHED'",ModuleRules.P(("id",id)),ct);
+        SELECT adoption_id AS ""id"",title,description,l.species,general_area AS ""generalArea"",posted_at AS ""postedAt"",
+        p.breed AS ""breed"",p.sex AS ""gender"",TRUNC(MONTHS_BETWEEN(SYSDATE,p.date_of_birth)/12) AS ""ageYears""
+        FROM ADOPTION_LISTINGS l LEFT JOIN pets p ON p.pet_id=l.pet_id WHERE adoption_id=:id AND l.status='PUBLISHED'",ModuleRules.P(("id",id)),ct);
     public async Task<long> Create(long user,long pet,string title,string description,string area,CancellationToken ct)=>
         await db.Transaction(async (c,t)=>{
             var owned=await db.One(@"SELECT pet_id,species FROM PETS WHERE pet_id=:pet AND owner_user_id=:owner

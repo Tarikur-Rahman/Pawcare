@@ -1,3 +1,6 @@
+import {Activity} from '@/components/features/Activity';
+import {Showcase} from '@/components/layout/Showcase';
+import {ShoppingBag as ServiceIcon} from 'lucide-react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {safePublic} from '@/lib/api/server';
@@ -17,7 +20,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
  return <div className="container detail-page">
   <div className="breadcrumbs"><Link href="/">Home</Link> / <Link href="/shop">Food & treats</Link> / Details</div>
   <div className="detail-grid"><div className="detail-main">
-   <div className="detail-art"><span aria-hidden="true">🥣</span></div>
+   <div className="detail-art"><span aria-hidden="true"><ServiceIcon size={54} strokeWidth={1.6} aria-hidden="true"/></span></div>
    <span className="eyebrow">{str(item,'brand')||'PET FOOD'}</span><h1 className="detail-title">{str(item,'title')||'Product details'}</h1>
    {error?<p role="alert" className="form-alert">{error}</p>:<>
     <p className="detail-body">{str(item,'description')||'No product description has been supplied.'}</p>
@@ -30,8 +33,8 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
       <div><dt>Allergens</dt><dd>{str(item,'allergens')||'Not supplied'}</dd></div></dl></div>
     <div className="shop-product-moderation"><FavoriteButton entityType="FOOD_PRODUCT" entityId={id}/><ReportListing entityType="FOOD_PRODUCT" entityId={id}/></div>
    </>}
-  </div><aside className="detail-side"><div className="panel"><h2>Add to cart</h2><p className="hint">Stock and pricing are confirmed by the Oracle-backed server when you place the order.</p>
+  </div><aside className="detail-side"><div className="panel"><h2>Add to cart</h2><p className="hint">We’ll check the price and availability again at checkout.</p>
    {error?<Link href="/shop" className="btn btn-secondary">Back to store</Link>
     :<ProductPurchase id={id} availableQuantity={stock} disabled={price===null}/>}<p className="disclaimer">You must be <Link href="/login">signed in</Link> to add products to your cart. Checkout creates an unpaid order; no payment is charged.</p>
-  </div></aside></div></div>;
+  </div></aside></div>{!error&&<Activity area="reviews" id={id}/>}{error&&<Showcase category="Store"/>}</div>;
 }

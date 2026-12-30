@@ -9,5 +9,9 @@ export default function AdminDashboardScreen(){const nav=useNavigation<any>();co
  <Button title="Inventory adjustments" variant="outline" onPress={()=>nav.navigate('InventoryAdmin')}/>
  <Button title="Store sales summary" variant="outline" onPress={()=>nav.navigate('StoreSales')}/>
  <Button title="View users" variant="outline" onPress={()=>nav.navigate('AdminUsers')}/>
+ <Button title="Verification" variant="outline" onPress={()=>nav.navigate('Verification')}/>
+ <Button title="Store orders" variant="outline" onPress={()=>nav.navigate('StoreOrders')}/>
+ <Button title="Create product draft" variant="outline" onPress={()=>nav.navigate('CatalogAdmin')}/>
+ <Button title="My account"  variant="ghost" onPress={()=>nav.navigate('Account')}/>
  </Screen>;
 }

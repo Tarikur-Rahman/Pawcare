@@ -11,6 +11,12 @@ This module uses the existing ASP.NET Core 10 API and Oracle schema. No browser 
 - `/forgot-password`: submits a generic password-recovery request. For eligible ACTIVE accounts, the backend emails a 30-minute single-use token.
 - `/reset-password`: reads a token from the URL fragment, scrubs it from browser history, then submits a new password through the same-origin Next.js API proxy. No account existence is disclosed by the recovery request.
 
+## Session validation
+
+The API checks the signed session ID (`sid`), account ID and role against an active, unexpired Oracle session on authenticated requests. Deploy the API and clients together. Older access tokens without a session ID require renewal or a new login. Logout revokes the signed session even when its refresh token rotates concurrently. Resetting a password revokes all sessions for that account.
+
+When the access cookie expires, a protected page can renew the session through a same-origin POST before reloading. Overlapping rotations share one request within a server process. A deployment with several web processes can still have competing rotations. Test concurrent tabs before rollout.
+
 ## Verification link configuration
 
 The ASP.NET backend currently generates verification links as:

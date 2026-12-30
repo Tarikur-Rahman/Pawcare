@@ -1,4 +1,5 @@
 'use client';
+import {Search as ServiceIcon} from 'lucide-react';
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {Search} from 'lucide-react';
@@ -15,7 +16,7 @@ export function LostFoundCatalog({items,error}:{items:Row[];error:string|null}){
  return <section className="container browse-page">
   <div className="browse-heading"><div><span className="eyebrow">PAWCARE COMMUNITY ALERTS</span><h1>Lost &amp; found pets</h1>
    <p>Search published community reports and share private sightings to help reunite pets safely.</p>
-   <Link href="/my-reports" className="inline-link">Create or manage a report</Link></div><div className="feature-orb" aria-hidden="true">🔎</div></div>
+   <Link href="/my-reports" className="inline-link">Create or manage a report</Link></div><div className="feature-orb" aria-hidden="true"><ServiceIcon size={54} strokeWidth={1.6} aria-hidden="true"/></div></div>
   <div className="filter-bar"><label className="search-box"><Search size={19} aria-hidden="true"/>
    <span className="sr-only">Search lost and found reports</span><input type="search" aria-label="Search lost and found reports" placeholder="Search by species, area or report ID" value={search} onChange={e=>setSearch(e.target.value)}/></label>
    <select aria-label="Filter by report type" value={category} onChange={e=>setCategory(e.target.value)}>

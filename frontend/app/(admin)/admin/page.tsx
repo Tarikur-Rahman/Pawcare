@@ -1,1 +1,2 @@
-import {VerificationWorkspace} from '@/components/features/VerificationWorkspace';export default function Page(){return <VerificationWorkspace/>;}
+import {DashboardOverview} from '@/components/features/DashboardOverview';
+export default function Page(){return <DashboardOverview type="admin"/>;}

@@ -154,7 +154,7 @@ describe('Order details and cancellation',()=>{
   render(<OrderDetailWorkspace initialOrder={orders[0]}/>);
   expect(screen.getByRole('heading',{name:'PC-001'})).toBeInTheDocument();
   expect(screen.getByText('Order summary')).toBeInTheDocument();
-  expect(screen.getByText(/does not return product-line details/i)).toBeInTheDocument();
+  expect(screen.getByText(/Open your invoice below to review each item/i)).toBeInTheDocument();
   expect(screen.queryByText('Shipment tracking')).not.toBeInTheDocument();
  });
  it('requires explicit confirmation before cancelling',()=>{

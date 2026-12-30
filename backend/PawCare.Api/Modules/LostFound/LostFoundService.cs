@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using PawCare.Api.Modules.Shared;
 namespace PawCare.Api.Modules.LostFound;
+public sealed record LostPostUpdate(string Description,string GeneralArea);
 public sealed record LostPostCreate(string Category,string Species,string Description,string GeneralArea,DateTimeOffset ObservedAt);
 public sealed record SightingCreate(string ApproximateArea,DateTimeOffset ObservedAt,string Description);
 public sealed record ReunionClaimCreate(long ProofAssetId);
@@ -8,6 +9,14 @@ public sealed class LostFoundService(LostFoundRepository repo)
 {
     public Task<List<Dictionary<string,object?>>> Public(CancellationToken ct)=>repo.Public(ct);
     public Task<Dictionary<string,object?>?> Detail(long id,CancellationToken ct)=>repo.Detail(id,ct);
+    public Task<List<Dictionary<string,object?>>> Mine(ClaimsPrincipal user,CancellationToken ct)=>repo.Mine(ModuleRules.UserId(user),ct);
+    public async Task<object> Edit(ClaimsPrincipal user,long id,LostPostUpdate r,CancellationToken ct)
+    {
+        var changed=await repo.Edit(ModuleRules.UserId(user),id,ModuleRules.Text(r.Description,4000,"description",10),
+            ModuleRules.Text(r.GeneralArea,160,"generalArea"),ct);
+        ModuleRules.Found(changed==1);
+        return new {id,status="DRAFT"};
+    }
     public async Task<object> Draft(ClaimsPrincipal user,LostPostCreate r,CancellationToken ct)
     {
         var kind=ModuleRules.Text(r.Category,5,"category").ToUpperInvariant();

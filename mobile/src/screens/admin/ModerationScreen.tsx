@@ -1,3 +1,4 @@
+import {Activity} from '../shared/Activity';
 import React,{useState} from 'react';import {Alert,Text} from 'react-native';import {Screen,Surface} from '../../components/ui/Screen';
 import {Input} from '../../components/ui/Input';import {Button} from '../../components/ui/Button';import {ErrorBanner} from '../../components/ui/ErrorBanner';import {EmptyState} from '../../components/ui/EmptyState';
 import {useQueryState} from '../../lib/hooks/useQueryState';import {post} from '../../lib/api/http';import {getErrorMessage} from '../../lib/api/errors';import {t} from '../../lib/theme/tokens';
@@ -12,5 +13,5 @@ export default function ModerationScreen(){const {data,error,refresh}=useQuerySt
  <Input label="Reason code" value={reason} onChangeText={setReason}/>
  <Button title="Approve" disabled={!entityType||Number(entityId)<=0} loading={busy} onPress={()=>void review(true)}/>
  <Button title="Reject" disabled={!entityType||Number(entityId)<=0} variant="danger" style={{marginTop:9}} loading={busy} onPress={()=>void review(false)}/>
- </Surface></Screen>;
+ </Surface><Activity area="moderate"/><Activity area="returns"/></Screen>;
 }

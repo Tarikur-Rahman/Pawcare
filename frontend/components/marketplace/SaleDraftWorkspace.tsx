@@ -80,6 +80,6 @@ export function SaleDraftWorkspace(){
    <p className="hint">New uploads start PRIVATE and PENDING_SCAN. They cannot satisfy the listing evidence requirement until an authorized workflow marks the file SAFE and REVIEWER_ONLY. Uploading does not approve a seller or an evidence file.</p>
    <ImageUploader onUploaded={setPendingUploadId}/>
    {pendingUploadId&&<p role="status" className="hint">Uploaded asset #{pendingUploadId} is awaiting trusted scanning and reviewer-only approval. Do not use it as listing evidence until those checks are complete.</p>}</div>}
-  <p className="disclaimer">Keep your draft ID. The backend has no private listing-history endpoint, and final sales, payments, animal shipping and transfers are disabled.</p>
+  <p className="disclaimer">Find your draft ID under My listings. PawCare supports inquiries only. Final sales, payments, animal shipping and transfers are disabled.</p>
  </div>;
 }

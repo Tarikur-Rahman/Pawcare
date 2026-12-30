@@ -5,7 +5,7 @@ PawCare mobile is an Android/iOS client of the existing **Oracle-backed ASP.NET 
 ## Requirements
 
 - Node.js 22.13+ (or another version supported by Expo SDK 58).
-- A working PawCare ASP.NET Core API with Oracle V001–V012 already migrated.
+- A working PawCare ASP.NET Core API with Oracle V001–V014 already migrated.
 - An Android phone for local testing. A simulator/emulator is optional, not required.
 - Same trusted Wi-Fi network for your phone and PC if you use local HTTP.
 
@@ -40,7 +40,7 @@ Configure your actual unique Android package and iOS bundle identifier in `app.j
 
 - The app stores JWT access and rotating refresh tokens in Expo SecureStore; no bearer tokens in AsyncStorage.
 - Only the **public** adoption, sale, lost/found and food catalog lists use offline caching (max 24 h). Cached results are labeled stale. Never cache medical records, account credentials, addresses or private sightings in plain storage.
-- New registrations remain `PENDING_VERIFICATION` until the API implements email verification/activation. Password-reset endpoint and veterinary medical-note endpoint are not yet present; their screens explicitly explain that.
+- New registrations remain `PENDING_VERIFICATION` until email verification. Password recovery starts in the app and continues through the emailed web link. Configure email delivery and the public web origin on the API. Veterinary note creation remains unavailable.
 - Adoption handovers require dual confirmation. Public lost-pet posts never reveal precise locations. Pet sales are inquiries only; live animal sales completion is disabled.
 - Food checkout creates **unpaid** orders and reserves stock. No money is charged until an audited payment provider is integrated. Never mark an order paid on the client.
 - Uploaded media is stored in private quarantine pending moderation and malware scanning, so the app does not falsely display them as published assets.

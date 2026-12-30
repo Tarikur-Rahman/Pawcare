@@ -13,10 +13,10 @@ public sealed class FulfillmentService(ModuleDb db,IOwnershipGuards guards)
         var carrier=ModuleRules.Text(r.Carrier,100,"carrier");
         var tracking=string.IsNullOrWhiteSpace(r.TrackingRef)?null:ModuleRules.Text(r.TrackingRef,160,"trackingRef");
         return await db.Transaction<object>(async (c,t)=>{
-            var order=await db.One("SELECT status FROM ORDERS WHERE order_id=:id FOR UPDATE",
+            var order=await db.One("SELECT status,payment_choice FROM ORDERS WHERE order_id=:id FOR UPDATE",
                 ModuleRules.P(("id",orderId)),ct,c,t);
             ModuleRules.Found(order is not null);
-            ModuleRules.Conflict(ModuleRules.Str(order!,"STATUS")=="PAID","Only verified paid food orders may ship.");
+            ModuleRules.Conflict(ModuleRules.Str(order!,"STATUS")=="PAID"||(ModuleRules.Str(order,"STATUS")=="PLACED"&&ModuleRules.Str(order,"PAYMENT_CHOICE")=="COD"),"Only paid or cash-on-delivery orders may ship.");
             var reserved=await db.Query(@"SELECT product_id,quantity FROM ORDER_STOCK_RESERVATIONS
                 WHERE order_id=:id AND state='RESERVED' ORDER BY product_id FOR UPDATE",
                 ModuleRules.P(("id",orderId)),ct,c,t);

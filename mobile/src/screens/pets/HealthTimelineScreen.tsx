@@ -8,7 +8,7 @@ export default function HealthTimelineScreen(){const route=useRoute<any>(),petId
  const [type,setType]=useState<'VACCINE'|'MEDICATION'>('VACCINE'),[name,setName]=useState(''),[date,setDate]=useState(''),[details,setDetails]=useState(''),[busy,setBusy]=useState(false);
  async function save(){try{setBusy(true);if(!name.trim())throw new Error('Name is required');const when=isoFromLocal(date);
  if(type==='VACCINE')await post(`/pets/${petId}/medical/vaccinations`,{vaccineName:name,administeredAt:when,nextDueAt:null});
- else await post(`/pets/${petId}/medical/medications`,{medicationName:name,dosageText:details||'As directed',startAt:when,endAt:null});
+ else {if(!details.trim())throw new Error('Enter the recorded dosage instructions.');await post(`/pets/${petId}/medical/medications`,{medicationName:name,dosageText:details.trim(),startAt:when,endAt:null});}
  setName('');setDate('');setDetails('');await refresh();Alert.alert('Saved','Health record added.');}catch(e){Alert.alert('Unable to save',getErrorMessage(e));}finally{setBusy(false);}}
  return <Screen title="Health timeline" subtitle="Vaccinations, medications and veterinary records." back onRefresh={()=>void refresh()} refreshing={loading}>
  {error&&<ErrorBanner message={error} onRetry={()=>void refresh()}/>}<Text style={{color:t.ink,fontWeight:'800'}}>Timeline</Text>

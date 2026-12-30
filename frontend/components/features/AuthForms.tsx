@@ -38,6 +38,7 @@ export function AuthForm({mode,nextPath,initialNotice}:AuthFormProps){
      if(mode==='login'){
        await authAction('login',{email:address,password,deviceLabel:'PawCare Web'});
        const user=normalizeUser(await authAction<Row>('me'));
+       if(user.status!=='ACTIVE')throw new Error('Account unavailable.');
        router.replace(postLoginDestination(user.role,nextPath));
        router.refresh();
      }else{

@@ -1,4 +1,5 @@
 'use client';
+import {useId} from 'react';
 import type {ChangeEvent,HTMLInputTypeAttribute} from 'react';
 
 type FieldChange = ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>;
@@ -13,7 +14,7 @@ type Props = {
   autoComplete?:string;
 };
 export function FormField({label,name,hint,error,as='input',options,className='',type='text',value='',onChange,required,disabled,placeholder,min,max,minLength,maxLength,autoComplete}:Props){
-  const id=`field-${name}`;
+  const id=`field-${name}-${useId()}`;
   const common={id,name,value,required,disabled,placeholder,
     'aria-invalid':!!error,'aria-describedby':error?`${id}-error`:hint?`${id}-hint`:undefined,
     className:`form-input ${className}`};

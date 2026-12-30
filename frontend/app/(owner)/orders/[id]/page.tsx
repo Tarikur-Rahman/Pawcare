@@ -1,3 +1,4 @@
+import {Activity} from '@/components/features/Activity';
 import {notFound} from 'next/navigation';
 import {serverApi} from '@/lib/api/server';
 import {ErrorState} from '@/components/ui/ErrorState';
@@ -17,5 +18,5 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
  }catch{
   return <section className="page-section"><ErrorState message="Order unavailable or access denied. Return to My orders to try again."/></section>;
  }
- return <OrderDetailWorkspace initialOrder={order}/>;
+ return <><OrderDetailWorkspace initialOrder={order}/><Activity area="invoice" id={id}/></>;
 }

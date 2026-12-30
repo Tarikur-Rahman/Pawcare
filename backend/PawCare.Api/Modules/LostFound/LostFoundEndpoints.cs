@@ -9,6 +9,10 @@ public static class LostFoundEndpoints
         g.MapGet("/{id:long}",async (long id,HttpContext c,LostFoundService s,CancellationToken ct)=>{
             var row=await s.Detail(id,ct);return row is null?ApiResponses.Error(c,DomainErrors.NotFound()):ApiResponses.Ok(c,row);
         }).AllowAnonymous();
+        g.MapGet("/mine",async (HttpContext c,LostFoundService s,CancellationToken ct)=>
+            ApiResponses.Ok(c,await s.Mine(c.User,ct))).RequireAuthorization();
+        g.MapPatch("/{id:long}",async (long id,LostPostUpdate r,HttpContext c,LostFoundService s,CancellationToken ct)=>
+            ApiResponses.Ok(c,await s.Edit(c.User,id,r,ct))).RequireAuthorization();
         g.MapPost("/",async (HttpContext c,LostPostCreate r,LostFoundService s,CancellationToken ct)=>ApiResponses.Ok(c,await s.Draft(c.User,r,ct)))
             .RequireAuthorization();
         g.MapPost("/{id:long}/sightings",async (long id,HttpContext c,SightingCreate r,LostFoundService s,CancellationToken ct)=>

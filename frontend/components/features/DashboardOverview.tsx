@@ -40,7 +40,7 @@ export async function DashboardOverview({type='owner'}:{type?:'owner'|'vet'|'adm
   const tiles:DashboardTile[]=[['Users',users.error?'—':String(rows(users.value).length),'/admin/users',Users],
    ['Orders',orders.error?'—':String(rows(orders.value).length),'/admin/orders',ShoppingBag]];
   return <section className="page-section"><div className="page-heading"><div><span className="eyebrow">YOUR DAY AT A GLANCE</span>
-   <h1>PawCare operations</h1><p>Review users and orders across your workspace.</p></div></div>
+   <h1>PawCare operations</h1><p>Review the latest 100 users and orders in each list.</p></div></div>
    {(users.error||orders.error)&&<p className="dashboard-warning" role="alert">Some operations data could not load. Refresh to try again.</p>}
    <div className="workspace-grid dashboard-tiles">{tiles.map(([label,value,href,Icon])=><StatTile key={label} label={label} value={value} href={href} Icon={Icon}/>)}</div>
   </section>;

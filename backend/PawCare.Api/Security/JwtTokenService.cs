@@ -13,7 +13,7 @@ public sealed record IssuedAccessToken(string AccessToken, DateTimeOffset Expire
 
 public interface IJwtTokenService
 {
-    IssuedAccessToken IssueAccessToken(long userId, string primaryRole, string accountStatus);
+    IssuedAccessToken IssueAccessToken(long userId, string primaryRole, string accountStatus, long sessionId);
 }
 
 /// <summary>
@@ -35,9 +35,10 @@ public sealed class JwtTokenService : IJwtTokenService
         _clock = clock;
     }
 
-    public IssuedAccessToken IssueAccessToken(long userId, string primaryRole, string accountStatus)
+    public IssuedAccessToken IssueAccessToken(long userId, string primaryRole, string accountStatus, long sessionId)
     {
         if (userId <= 0) throw new ArgumentOutOfRangeException(nameof(userId));
+        if (sessionId <= 0) throw new ArgumentOutOfRangeException(nameof(sessionId));
         if (accountStatus != "ACTIVE")
         {
             throw new InvalidOperationException("A non-active account cannot receive an access token.");
@@ -62,6 +63,7 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             new Claim("sub", userId.ToString(CultureInfo.InvariantCulture)),
             new Claim("role", primaryRole),
+            new Claim("sid", sessionId.ToString(CultureInfo.InvariantCulture)),
             new Claim("jti", Guid.NewGuid().ToString("N"))
         });
 

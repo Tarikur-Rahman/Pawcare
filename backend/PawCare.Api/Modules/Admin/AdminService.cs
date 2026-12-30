@@ -8,6 +8,11 @@ public sealed record AdminVerifyClaim(string ReasonCode);
 public sealed record CapabilityRevokeRequest(string ReasonCode);
 public sealed class AdminService(ModuleDb db)
 {
+    public Task<List<Dictionary<string,object?>>> Orders(CancellationToken ct)=>db.Query(@"
+        SELECT order_id AS ""id"", order_number AS ""orderNumber"", status, currency,
+               total_minor AS ""totalMinor"", created_at AS ""createdAt""
+          FROM ORDERS ORDER BY created_at DESC, order_id DESC FETCH FIRST 100 ROWS ONLY",null,ct);
+
     public Task<List<Dictionary<string,object?>>> Users(CancellationToken ct)=>db.Query(@"
         SELECT user_id AS ""id"",email,role,status,created_at AS ""createdAt"" FROM USERS
         ORDER BY user_id DESC FETCH FIRST 100 ROWS ONLY",null,ct);

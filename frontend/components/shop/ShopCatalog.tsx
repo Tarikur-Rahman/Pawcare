@@ -1,5 +1,6 @@
 'use client';
 
+import {ShoppingBag as ServiceIcon} from 'lucide-react';
 import {useMemo,useState} from 'react';
 import {Search,ShoppingCart} from 'lucide-react';
 import Link from 'next/link';
@@ -17,7 +18,7 @@ export function ShopCatalog({products,categories,productError,categoryError}:{pr
  return <section className="container browse-page shop-page">
   <div className="browse-heading"><div><span className="eyebrow">EVERYDAY PET NUTRITION</span>
    <h1>Food & treats</h1><p>Browse active PawCare products, compare prices and check availability before adding to your cart.</p></div>
-   <div className="feature-orb" aria-hidden="true">🥣</div></div>
+   <div className="feature-orb" aria-hidden="true"><ServiceIcon size={54} strokeWidth={1.6} aria-hidden="true"/></div></div>
   <div className="shop-header-actions"><Link href="/cart" className="btn btn-secondary"><ShoppingCart size={16} aria-hidden="true"/> View cart</Link></div>
   {productError?<ErrorState message={productError}/>:<>
    <div className="shop-filter-bar">

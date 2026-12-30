@@ -24,7 +24,7 @@ export function filterAdoptions(items:Row[],search:string,species:string):Row[] 
  return items.filter(item=>{
   if(!publicAdoptionId(item))return false;
   if(species!=='ALL'&&adoptionSpecies(item)!==species)return false;
-  return [str(item,'title'),str(item,'description'),str(item,'generalArea'),str(item,'species')]
+  return [str(item,'title'),str(item,'description'),str(item,'generalArea'),str(item,'species'),str(item,'gender'),str(item,'ageYears'),str(item,'breed')]
    .some(value=>value.toLocaleLowerCase().includes(needle));
  });
 }

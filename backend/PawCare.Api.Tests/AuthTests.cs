@@ -84,9 +84,11 @@ public sealed class AuthTests
         var jwt = JwtSettings();
         var service = new JwtTokenService(new StaticOptionsMonitor<PawCareJwtOptions>(jwt), TimeProvider.System);
         var before = TimeProvider.System.GetUtcNow();
-        var issued = service.IssueAccessToken(46, "OWNER", "ACTIVE");
+        var issued = service.IssueAccessToken(46, "OWNER", "ACTIVE", 81);
         var parsed = new JsonWebToken(issued.AccessToken);
         Assert.Equal("Bearer", issued.TokenType);
+        Assert.Contains(parsed.Claims, x => x.Type == "sid" && x.Value == "81");
+        Assert.Throws<ArgumentOutOfRangeException>(() => service.IssueAccessToken(46, "OWNER", "ACTIVE", 0));
         Assert.Equal("PawCare.Tests", parsed.Issuer);
         Assert.Contains("PawCare.TestClients", parsed.Audiences);
         Assert.Contains(parsed.Claims, x => x.Type == "sub" && x.Value == "46");
@@ -115,8 +117,8 @@ public sealed class AuthTests
     public void EachJwtHasDifferentJti()
     {
         var service = new JwtTokenService(new StaticOptionsMonitor<PawCareJwtOptions>(JwtSettings()), TimeProvider.System);
-        var first = new JsonWebToken(service.IssueAccessToken(46, "OWNER", "ACTIVE").AccessToken);
-        var second = new JsonWebToken(service.IssueAccessToken(46, "OWNER", "ACTIVE").AccessToken);
+        var first = new JsonWebToken(service.IssueAccessToken(46, "OWNER", "ACTIVE", 81).AccessToken);
+        var second = new JsonWebToken(service.IssueAccessToken(46, "OWNER", "ACTIVE", 81).AccessToken);
         Assert.NotEqual(first.Id, second.Id);
     }
 
@@ -128,7 +130,7 @@ public sealed class AuthTests
     public void JwtIssuance_DeniesInvalidIdentityRoleOrStatus(long userId, string role, string status)
     {
         var service = new JwtTokenService(new StaticOptionsMonitor<PawCareJwtOptions>(JwtSettings()), TimeProvider.System);
-        Assert.ThrowsAny<Exception>(() => service.IssueAccessToken(userId, role, status));
+        Assert.ThrowsAny<Exception>(() => service.IssueAccessToken(userId, role, status, 81));
     }
 
     [Fact]
@@ -137,7 +139,7 @@ public sealed class AuthTests
         var weak = JwtSettings();
         weak.SigningKey = "REPLACE_ME_WITH_REAL_SECRET";
         var service = new JwtTokenService(new StaticOptionsMonitor<PawCareJwtOptions>(weak), TimeProvider.System);
-        Assert.Throws<InvalidOperationException>(() => service.IssueAccessToken(1, "OWNER", "ACTIVE"));
+        Assert.Throws<InvalidOperationException>(() => service.IssueAccessToken(1, "OWNER", "ACTIVE", 81));
     }
 
     // PC-AUTH-001. Requires completed auth endpoints and a disposable dedicated test account.

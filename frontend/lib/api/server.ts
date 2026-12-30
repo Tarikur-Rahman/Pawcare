@@ -10,10 +10,10 @@ export function backendBase():string {
  return base;
 }
 export async function backendRequest(path:string, init:RequestInit={},token?:string):Promise<Response>{
- if(!/^\/(?:[a-z0-9-]+\/?)+$/i.test(path.split('?')[0])||path.includes('..')||path.startsWith('//'))throw new Error('Invalid upstream route');
+ if(!/^\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\/?$/i.test(path.split('?')[0])||path.includes('..')||path.startsWith('//'))throw new Error('Invalid upstream route');
  const headers=new Headers(init.headers);
  if(token)headers.set('Authorization',`Bearer ${token}`);
- return fetch(`${backendBase()}/api/v1${path}`,{...init,headers,cache:'no-store',signal:init.signal??AbortSignal.timeout(12000)});
+ return fetch(`${backendBase()}/api/v1${path}`,{...init,headers,redirect:'error',cache:'no-store',signal:init.signal??AbortSignal.timeout(12000)});
 }
 export async function serverApi(path:string,authenticated=false):Promise<unknown>{
  const token=authenticated?(await cookies()).get('pawcare_access')?.value:undefined;

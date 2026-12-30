@@ -1,4 +1,5 @@
 'use client';
+import {PawPrint as ServiceIcon} from 'lucide-react';
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {Search} from 'lucide-react';
@@ -15,7 +16,7 @@ export function MarketplaceCatalog({items,error}:{items:Row[];error:string|null}
  return <section className="container browse-page">
   <div className="browse-heading"><div><span className="eyebrow">REVIEWED COMMUNITY LISTINGS</span><h1>Pet marketplace</h1>
    <p>Discover published pet listings and send responsible private inquiries. Live-animal checkout, payment and transfers are not available.</p>
-   <Link href="/my-listings" className="inline-link">Seller drafts &amp; private inquiries</Link></div><div className="feature-orb" aria-hidden="true">🐾</div></div>
+   <Link href="/my-listings" className="inline-link">Seller drafts &amp; private inquiries</Link></div><div className="feature-orb" aria-hidden="true"><ServiceIcon size={54} strokeWidth={1.6} aria-hidden="true"/></div></div>
   <div className="filter-bar"><label className="search-box"><Search size={19} aria-hidden="true"/><span className="sr-only">Search pet listings</span>
    <input type="search" aria-label="Search pet listings" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Species, area, description or listing ID"/></label>
    <select aria-label="Filter by species" value={species} onChange={e=>setSpecies(e.target.value)}><option value="ALL">All species</option>

@@ -1,5 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
+import './experience.css';
+import {palette} from '@/lib/pawcare/design';
 
 export const metadata:Metadata = {
   title: {
@@ -13,7 +15,7 @@ export const metadata:Metadata = {
 // the owner, veterinary, and administrator route-group layouts.
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>) {
   return (
-    <html lang="en">
+    <html lang="en" style={{'--ink':palette.ink,'--deep':palette.deep,'--forest':palette.brand,'--line':palette.border,'--muted':palette.muted,'--mint':palette.mint,'--radius':palette.radius+'px'} as React.CSSProperties}>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}

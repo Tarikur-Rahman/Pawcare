@@ -5,13 +5,18 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {api} from '@/lib/api/client';
 import {field,rows,str,type Row} from '@/lib/types/domain';
-import {checkoutProblem,newCheckoutKey,positiveId,shippingAddresses} from '@/lib/shop/catalog';
+import {quote} from '@/lib/pawcare/activity';
+import {formatMoney} from '@/lib/utils/currency';
+import {cartTotals,checkoutProblem,newCheckoutKey,positiveId,shippingAddresses} from '@/lib/shop/catalog';
 import {CartSummary} from '@/components/shop/CartSummary';
 import {ErrorState} from '@/components/ui/ErrorState';
 
 export function CheckoutForm(){
+ const [promo,promote]=useState(''),[cod,choose]=useState(false);
  const router=useRouter();
  const [addresses,setAddresses]=useState<Row[]>([]),[items,setItems]=useState<Row[]>([]);
+ const estimate=cartTotals(items)[0];
+ const amounts=estimate&&quote(estimate.totalMinor,estimate.currency,promo);
  const [addressId,setAddressId]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [loadError,setLoadError]=useState(''),[submitError,setSubmitError]=useState(''),[reload,setReload]=useState(0);
  const [key,setKey]=useState('');
@@ -35,7 +40,7 @@ export function CheckoutForm(){
   const currentKey=key||newCheckoutKey();if(!key)setKey(currentKey);
   setBusy(true);
   try{
-   const order=await api<Row>('/checkout',{method:'POST',body:{shippingAddressId:Number(addressId)},idempotencyKey:currentKey});
+   const order=await api<Row>('/checkout',{method:'POST',body:{shippingAddressId:Number(addressId),...(promo.trim()?{promo:promo.trim()}:{}),...(cod?{cod}:{} )},idempotencyKey:currentKey});
    const id=positiveId(field(order,'id'));
    if(!id)throw new Error('The order was submitted but its identifier was not returned. Check your orders before trying again.');
    router.push(`/orders/${id}`);
@@ -54,10 +59,16 @@ export function CheckoutForm(){
      {addresses.map(a=>{const id=positiveId(field(a,'id','addressId'));return <option key={id} value={id}>{[str(a,'recipientName'),str(a,'line1'),str(a,'city')].filter(Boolean).join(' · ')||`Address ${id}`}</option>;})}
     </select></label>
     <p className="hint">Only active shipping addresses can be used. Billing addresses are not eligible.</p>
+    <label className="form-field">Discount code<input className="form-input" value={promo} disabled={busy} onChange={e=>{promote(e.target.value);setKey('');}} placeholder="PAW10 for 10% off"/></label>
+    <p className="hint">Use PAW10 for 10% off. Delivery is ৳60 on BDT orders below ৳2,000 before discounts.</p>
+    {amounts&&<p aria-live="polite">Discount {formatMoney(amounts.discount,estimate.currency)} · Delivery {formatMoney(amounts.shipping,estimate.currency)} · Total {formatMoney(amounts.total,estimate.currency)}</p>}
+    <fieldset className="choice-bar" disabled={busy}><legend>Payment method</legend>
+     <label><span><input type="radio" name="payment" checked={!cod} onChange={()=>{choose(false);setKey('');}}/> Reserve unpaid</span></label>
+     <label><span><input type="radio" name="payment" checked={cod} onChange={()=>{choose(true);setKey('');}}/> Cash on delivery</span></label></fieldset>
     {submitError&&<p role="alert" className="form-alert">{submitError}</p>}
-    <button className="btn btn-primary" type="submit" disabled={busy||!!problem||!addresses.length}>{busy?'Submitting order…':'Reserve stock & place unpaid order'}</button>
+    <button className="btn btn-primary" type="submit" disabled={busy||!!problem||!addresses.length}>{busy?'Submitting order…':cod?'Place cash on delivery order':'Reserve stock & place unpaid order'}</button>
    </form>
-   <p className="disclaimer">PawCare creates an unpaid order and reserves available stock. Online payment is currently unavailable. A failed connection may leave an order submitted; check your order history before making a new request.</p>
+   <p className="disclaimer">PawCare creates an unpaid order and reserves available stock. Test payments, when enabled, are available from your invoice and never settle a real order. A failed connection may leave an order submitted; check your order history before making a new request.</p>
   </>}
  </section>;
 }

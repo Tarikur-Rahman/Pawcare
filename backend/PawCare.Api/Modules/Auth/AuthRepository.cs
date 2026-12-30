@@ -1,4 +1,5 @@
 using Oracle.ManagedDataAccess.Client;
+using PawCare.Api.Common;
 using PawCare.Api.Modules.Shared;
 namespace PawCare.Api.Modules.Auth;
 public sealed class AuthRepository(ModuleDb db)
@@ -8,7 +9,8 @@ public sealed class AuthRepository(ModuleDb db)
         ModuleRules.P(("email", email)), ct);
 
     public Task<Dictionary<string, object?>?> Self(long id, CancellationToken ct) => db.One(
-        @"SELECT u.user_id AS ""id"", u.email, u.role, u.status, p.display_name AS ""displayName"" 
+        @"SELECT u.user_id AS ""id"", u.email, u.role, u.status, p.display_name AS ""displayName"",
+               p.phone_e164 AS ""phone"",p.preferred_time_zone AS ""timeZone"",p.preferred_locale AS ""locale""
            FROM USERS u LEFT JOIN USER_PROFILES p ON p.user_id=u.user_id WHERE u.user_id=:id",
         ModuleRules.P(("id",id)), ct);
 
@@ -124,6 +126,12 @@ public sealed class AuthRepository(ModuleDb db)
             return true;
         }, ct);
 
+    public async Task<bool> IsCurrentSession(long userId, long sessionId, string role, CancellationToken ct) =>
+        await db.One(@"SELECT s.session_id FROM SESSIONS s JOIN USERS u ON u.user_id=s.user_id
+            WHERE s.session_id=:sid AND s.user_id=:account_id AND u.role=:expected_role AND u.status='ACTIVE'
+              AND s.revoked_at IS NULL AND s.expires_at>SYSTIMESTAMP",
+            ModuleRules.P(("sid",sessionId),("account_id",userId),("expected_role",role)),ct) is not null;
+
     public Task<long> SaveSession(long userId, string hash, string? device, DateTimeOffset expires, CancellationToken ct) =>
         db.InsertId(@"INSERT INTO SESSIONS(user_id,refresh_token_hash,device_label,expires_at)
             VALUES (:id,:hash,:device,:expiry)",ModuleRules.P(("id",userId),("hash",hash),
@@ -135,15 +143,19 @@ public sealed class AuthRepository(ModuleDb db)
                  FROM SESSIONS s JOIN USERS u ON u.user_id=s.user_id
                  WHERE s.refresh_token_hash=:hash AND s.revoked_at IS NULL AND s.expires_at>SYSTIMESTAMP
                  FOR UPDATE OF s.refresh_token_hash",ModuleRules.P(("hash",oldHash)),ct,conn,tx);
-            ModuleRules.Found(row is not null && ModuleRules.Str(row,"STATUS")=="ACTIVE");
-            await db.Execute(@"UPDATE SESSIONS SET refresh_token_hash=:new_hash,rotated_at=SYSTIMESTAMP,
-                 expires_at=:expiry WHERE session_id=:id",ModuleRules.P(("new_hash",newHash),
+            if (row is null || ModuleRules.Str(row,"STATUS")!="ACTIVE")
+                throw new DomainException(DomainErrors.Unauthorized());
+            var changed=await db.Execute(@"UPDATE SESSIONS SET refresh_token_hash=:new_hash,rotated_at=SYSTIMESTAMP,
+                 expires_at=:expiry WHERE session_id=:id AND refresh_token_hash=:old_hash
+                 AND revoked_at IS NULL AND expires_at>SYSTIMESTAMP",ModuleRules.P(("new_hash",newHash),("old_hash",oldHash),
                  ("expiry",newExpiry),("id",ModuleRules.Id(row!,"sessionId"))),ct,conn,tx);
-            return row!;
+            if (changed != 1) throw new DomainException(DomainErrors.Unauthorized());
+            return row;
         },ct);
 
-    public Task<int> Logout(long userId, string hash, CancellationToken ct) => db.Execute(@"
+    // Revoke the authenticated session even if another request rotated its refresh token.
+    public Task<int> Logout(long userId, long sessionId, CancellationToken ct) => db.Execute(@"
         UPDATE SESSIONS SET revoked_at=SYSTIMESTAMP
-        WHERE user_id=:user_id AND refresh_token_hash=:hash AND revoked_at IS NULL",
-        ModuleRules.P(("user_id",userId),("hash",hash)),ct);
+        WHERE user_id=:user_id AND session_id=:sid AND revoked_at IS NULL",
+        ModuleRules.P(("user_id",userId),("sid",sessionId)),ct);
 }

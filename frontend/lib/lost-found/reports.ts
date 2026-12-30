@@ -29,7 +29,7 @@ export function filterLostReports(items:Row[],search:string,category:string,spec
   if(!lostId(field(item,'id','postId')))return false;
   if(category!=='ALL'&&lostCategory(item)!==category)return false;
   if(species!=='ALL'&&lostSpecies(item)!==species)return false;
-  return !term||[str(item,'species'),str(item,'category'),str(item,'generalArea'),lostId(field(item,'id','postId'))]
+  return !term||[str(item,'species'),str(item,'category'),str(item,'generalArea'),str(item,'publicSummary'),lostId(field(item,'id','postId'))]
    .some(value=>value.toLocaleLowerCase().includes(term));
  });
 }

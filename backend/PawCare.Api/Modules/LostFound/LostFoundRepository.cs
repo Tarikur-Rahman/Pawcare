@@ -3,11 +3,19 @@ namespace PawCare.Api.Modules.LostFound;
 public sealed class LostFoundRepository(ModuleDb db)
 {
     public Task<List<Dictionary<string,object?>>> Public(CancellationToken ct)=>db.Query(@"
-        SELECT post_id AS ""id"",category,species,general_area AS ""generalArea"",observed_at AS ""observedAt""
+        SELECT post_id AS ""id"",category,species,public_summary AS ""publicSummary"",general_area AS ""generalArea"",observed_at AS ""observedAt""
         FROM LOST_FOUND_POSTS WHERE status='OPEN' ORDER BY published_at DESC FETCH FIRST 100 ROWS ONLY",null,ct);
     public Task<Dictionary<string,object?>?> Detail(long id,CancellationToken ct)=>db.One(@"
-        SELECT post_id AS ""id"",category,species,general_area AS ""generalArea"",observed_at AS ""observedAt""
+        SELECT post_id AS ""id"",category,species,public_summary AS ""publicSummary"",general_area AS ""generalArea"",observed_at AS ""observedAt""
         FROM LOST_FOUND_POSTS WHERE status='OPEN' AND post_id=:id",ModuleRules.P(("id",id)),ct);
+    public Task<List<Dictionary<string,object?>>> Mine(long actor,CancellationToken ct)=>db.Query(@"
+        SELECT post_id AS ""id"",category,species,description,general_area AS ""generalArea"",observed_at AS ""observedAt"",status
+          FROM LOST_FOUND_POSTS WHERE poster_id=:actor ORDER BY post_id DESC FETCH FIRST 100 ROWS ONLY",
+        ModuleRules.P(("actor",actor)),ct);
+    public Task<int> Edit(long actor,long id,string description,string area,CancellationToken ct)=>db.Execute(@"
+        UPDATE LOST_FOUND_POSTS SET description=:description,general_area=:area
+         WHERE poster_id=:actor AND post_id=:id AND status='DRAFT'",
+        ModuleRules.P(("actor",actor),("id",id),("description",description),("area",area)),ct);
     public Task<long> Draft(long actor,string kind,string species,string description,string area,DateTimeOffset observed,CancellationToken ct)=>
         db.InsertId(@"INSERT INTO LOST_FOUND_POSTS(poster_id,category,species,description,general_area,observed_at)
           VALUES (:actor,:kind,:species,:description,:area,:observed)",

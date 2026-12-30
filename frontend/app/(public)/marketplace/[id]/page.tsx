@@ -1,3 +1,5 @@
+import {Showcase} from '@/components/layout/Showcase';
+import {PawPrint as ServiceIcon} from 'lucide-react';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {safePublic} from '@/lib/api/server';
@@ -17,7 +19,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
  const item=(data??{}) as Row;
  const price=marketPrice(item),currency=marketCurrency(item);
  return <div className="container detail-page"><div className="breadcrumbs"><Link href="/">Home</Link> / <Link href="/marketplace">Marketplace</Link> / Listing #{id}</div>
-  <div className="detail-grid"><div className="detail-main"><div className="detail-art"><span aria-hidden="true">🐾</span></div>
+  <div className="detail-grid"><div className="detail-main"><div className="detail-art"><span aria-hidden="true"><ServiceIcon size={54} strokeWidth={1.6} aria-hidden="true"/></span></div>
    <span className="eyebrow">APPROVED PET LISTING · INQUIRY ONLY</span>
    <h1 className="detail-title">{str(item,'title')||`Listing #${id}`}</h1>
    {error?<p role="alert" className="form-alert">{error}</p>:<>
@@ -32,5 +34,5 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     <p className="hint">Your inquiry is visible only to authorized participants. Final sale payment, animal shipping and transfer are disabled.</p>
     {error?<Link href="/marketplace" className="btn btn-secondary">Back to listings</Link>:<InquiryPanel id={id}/>}
     <p className="disclaimer">You must <Link href="/login">sign in</Link> to send an inquiry.</p></div></aside>
-  </div></div>;
+  </div>{error&&<Showcase category="Marketplace"/>}</div>;
 }

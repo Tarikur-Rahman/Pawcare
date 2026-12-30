@@ -12,11 +12,12 @@ export async function getCurrentUser():Promise<User|null>{
  if(!await accessToken())return null;
  try{return normalizeUser(await serverApi('/auth/me',true));}catch{return null;}
 }
-export async function requireRole(roles:Role[]):Promise<User>{
+export async function requireRole(roles:Role[]):Promise<User|null>{
+ if(!await accessToken() && (await cookies()).get(REFRESH_COOKIE)?.value)return null;
  if(!await accessToken())redirect(`/login?next=${encodeURIComponent(roleHome[roles[0]])}`);
  const user=await getCurrentUser();
  if(!user)redirect('/login?message=session-expired');
- if(user.status && user.status!=='ACTIVE')redirect('/login?message=account-unavailable');
+ if(user.status!=='ACTIVE')redirect('/login?message=account-unavailable');
  if(!roles.includes(user.role))redirect(user.role==='ADMIN'?'/admin':user.role==='VET'?'/vet':'/dashboard');
  return user;
 }

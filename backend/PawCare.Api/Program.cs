@@ -82,6 +82,19 @@ builder.Services
         // Keep authentication errors consistent with PawCare's API error contract.
         options.Events = new JwtBearerEvents
         {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                var role = principal.FindFirst("role")?.Value;
+                if (!long.TryParse(principal.FindFirst("sub")?.Value, out var userId) ||
+                    !long.TryParse(principal.FindFirst("sid")?.Value, out var sessionId) ||
+                    role is not ("OWNER" or "VET" or "ADMIN") ||
+                    !await context.HttpContext.RequestServices.GetRequiredService<AuthRepository>()
+                        .IsCurrentSession(userId, sessionId, role, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Session is no longer valid.");
+                }
+            },
             OnChallenge = async context =>
             {
                 context.HandleResponse();

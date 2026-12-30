@@ -39,6 +39,13 @@ function setupVet(){
 beforeEach(()=>{vi.resetAllMocks();window.history.replaceState({},'','/');});
 afterEach(()=>cleanup());
 
+describe('Directory handoff',()=>{
+ it.each([['41','41'],['999','']])('preselects only available veterinarians for %s',(initialVetId,expected)=>{
+  render(<AppointmentBookingForm initialVetId={initialVetId} pets={[pet]} vets={[vetUser]} onBooked={vi.fn()}/>);
+  expect(screen.getByRole('combobox',{name:/Veterinarian/})).toHaveValue(expected);
+ });
+});
+
 describe('Booking request and Oracle-backed status contract',()=>{
  it('produces backend-compatible UTC payloads with normalized reason',()=>{
   expect(bookingPayload(values,now)).toEqual({petId:17,vetId:41,startsAt:new Date(values.startsAt).toISOString(),endsAt:new Date(values.endsAt).toISOString(),reason:'Regular checkup'});

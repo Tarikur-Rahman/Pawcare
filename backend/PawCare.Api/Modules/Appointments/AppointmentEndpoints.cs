@@ -10,6 +10,10 @@ public static class AppointmentEndpoints
         g.MapGet("/",async (HttpContext c,BookingService s,CancellationToken ct)=>ApiResponses.Ok(c,await s.List(c.User,ct)));
         g.MapPost("/",async (HttpContext c,BookingRequest r,BookingService s,CancellationToken ct)=>ApiResponses.Ok(c,await s.Book(c.User,r,ct)))
             .RequireAuthorization("OwnerOnly");
+        g.MapGet("/slots",async (long vetId,long petId,HttpContext c,BookingService s,CancellationToken ct)=>
+            ApiResponses.Ok(c,await s.Slots(c.User,vetId,petId,ct))).RequireAuthorization("OwnerOnly");
+        g.MapPatch("/{id:long}",async (long id,HttpContext c,BookingRequest r,BookingService s,CancellationToken ct)=>
+            ApiResponses.Ok(c,await s.Book(c.User,r,ct,id))).RequireAuthorization("OwnerOnly");
         g.MapPost("/{id:long}/cancel",async (long id,HttpContext c,BookingService s,CancellationToken ct)=>{
             await s.Cancel(c.User,id,ct);return Results.NoContent();}).RequireAuthorization("OwnerOnly");
         g.MapPost("/{id:long}/confirm",async (long id,HttpContext c,BookingService s,CancellationToken ct)=>{

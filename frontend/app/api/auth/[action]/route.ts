@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {cookies} from 'next/headers';
 import {ACCESS_COOKIE,REFRESH_COOKIE,cookieConfig} from '@/lib/auth/session';
+import {rotateSession} from '@/lib/auth/rotation';
 import {backendRequest} from '@/lib/api/server';
 import {sameOriginMutation} from '@/lib/auth/csrf';
 import {jsonOrNull} from '@/lib/api/errors';
@@ -34,16 +35,22 @@ export async function POST(req:NextRequest,context:Context){
  const jar=await cookies();
  if(action==='logout'){
    try{const refresh=jar.get(REFRESH_COOKIE)?.value,access=jar.get(ACCESS_COOKIE)?.value;
-     if(refresh&&access)await upstream('logout',{refreshToken:refresh},access);
+     if(refresh){
+       const result=access?await upstream('logout',{refreshToken:refresh},access):null;
+       if(!result||result.status===401){
+         const rotated=await rotateSession(refresh);
+         if(rotated.ok)await upstream('logout',{refreshToken:rotated.data.refreshToken},rotated.data.accessToken);
+       }
+     }
    }catch{/* Client cookies are cleared even if the API cannot be reached. */}
    const out=response({data:{signedOut:true}});clearCookies(out);return out;
  }
  if(action==='refresh'){
    const refresh=jar.get(REFRESH_COOKIE)?.value;
    if(!refresh)return response({code:'AUTH_REQUIRED',message:'No refresh session.'},401);
-   try{const res=await upstream('refresh',{refreshToken:refresh});const payload=await jsonOrNull(res);
-     if(!res.ok){const out=response(payload??{code:'AUTH_REQUIRED'},res.status);clearCookies(out);return out;}
-     const data=((payload as Record<string,unknown>)?.data??{}) as Record<string,unknown>;
+   try{const res=await rotateSession(refresh);
+     if(!res.ok)return response({code:'SESSION_REFRESH_FAILED'},res.status);
+     const data=res.data;
      const out=response({data:{refreshed:true}});if(!setTokens(out,data))return response({code:'INVALID_SESSION'},502);return out;
    }catch{return response({code:'API_UNAVAILABLE',message:'The API is unavailable.'},503);}
  }

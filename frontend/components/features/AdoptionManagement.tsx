@@ -54,7 +54,7 @@ export function AdoptionManagement(){
   finally{setBusy(false);}
  }
  return <div className="panel adoption-review-panel"><h2>Applications & responsible handover</h2>
-  <p className="hint">Enter your listing ID to review applications. Applicants can also use a listing ID below to confirm an existing matched handover. PawCare does not expose a private adoption-history endpoint.</p>
+  <p className="hint">Enter your listing ID to review applications. Applicants can also use a listing ID below to confirm an existing matched handover. Find the listing ID under My listings or My applications.</p>
   <FormField label="Adoption listing ID" name="adoptionListingId" value={listing} onChange={e=>changeListing(e.target.value)}
    placeholder="e.g. 123" error={listing&&!id?'Enter a valid positive listing ID.':undefined}/>
   <div className="row-actions"><button type="button" className="btn btn-secondary" disabled={!id||busy||loading} onClick={()=>void load()}>{loading?'Loading…':'View applications (owner)'}</button></div>

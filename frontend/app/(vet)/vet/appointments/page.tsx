@@ -1,1 +1,2 @@
-import {BookingWorkspace} from '@/components/features/BookingWorkspace';export default function Page(){return <BookingWorkspace vet/>;}
+import {Activity} from '@/components/features/Activity';
+import {BookingWorkspace} from '@/components/features/BookingWorkspace';export default function Page(){return <><Activity area="hours"/><BookingWorkspace vet/></>;}

@@ -58,9 +58,10 @@ public static class ModuleRegistration
         app.MapExpenseEndpoints();app.MapAdoptionEndpoints();app.MapDonationEndpoints();
         app.MapMarketplaceEndpoints();app.MapLostFoundEndpoints();app.MapCatalogEndpoints();
         app.MapInventoryEndpoints();app.MapCartEndpoints();app.MapOrderEndpoints();
-        app.MapPaymentEndpoints();app.MapShipmentEndpoints();app.MapMediaEndpoints();
+        app.MapActivity();app.MapPaymentEndpoints();app.MapShipmentEndpoints();app.MapMediaEndpoints();
         app.MapNotificationEndpoints();app.MapModerationEndpoints();app.MapAdminEndpoints();
         app.MapReportsEndpoints();
+        app.MapPersonalLists();
         return app;
     }
 }

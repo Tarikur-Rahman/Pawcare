@@ -90,10 +90,10 @@ public sealed class AuthService(AuthRepository repository, IPawCarePasswordHashe
             ==PasswordVerificationOutcome.Failed || ModuleRules.Str(row,"STATUS")!="ACTIVE")
             throw new DomainException(new DomainError("INVALID_CREDENTIALS","Incorrect credentials or unavailable account.",401));
         var id=ModuleRules.Id(row,"USER_ID");
-        var result=tokens.IssueAccessToken(id,ModuleRules.Str(row,"ROLE"),"ACTIVE");
         var refresh=GenerateRefresh();
-        await repository.SaveSession(id,ModuleRules.Hash(refresh),ModuleRules.Text(request.DeviceLabel ?? "PawCare",140,"deviceLabel"),
+        var sessionId=await repository.SaveSession(id,ModuleRules.Hash(refresh),ModuleRules.Text(request.DeviceLabel ?? "PawCare",140,"deviceLabel"),
             clock.GetUtcNow().AddDays(14),ct);
+        var result=tokens.IssueAccessToken(id,ModuleRules.Str(row,"ROLE"),"ACTIVE",sessionId);
         return new LoginResult(result.AccessToken,result.ExpiresAtUtc,refresh);
     }
     public async Task<LoginResult> Refresh(RefreshRequest request,CancellationToken ct)
@@ -102,7 +102,7 @@ public sealed class AuthService(AuthRepository repository, IPawCarePasswordHashe
         var refresh=GenerateRefresh();
         var row=await repository.RotateSession(ModuleRules.Hash(request.RefreshToken),ModuleRules.Hash(refresh),
             clock.GetUtcNow().AddDays(14),ct);
-        var token=tokens.IssueAccessToken(ModuleRules.Id(row,"userId"),ModuleRules.Str(row,"ROLE"),ModuleRules.Str(row,"STATUS"));
+        var token=tokens.IssueAccessToken(ModuleRules.Id(row,"userId"),ModuleRules.Str(row,"ROLE"),ModuleRules.Str(row,"STATUS"),ModuleRules.Id(row,"sessionId"));
         return new LoginResult(token.AccessToken,token.ExpiresAtUtc,refresh);
     }
     public async Task<object?> Me(ClaimsPrincipal principal,CancellationToken ct)
@@ -118,7 +118,9 @@ public sealed class AuthService(AuthRepository repository, IPawCarePasswordHashe
     {
         ModuleRules.Check(!string.IsNullOrWhiteSpace(request.RefreshToken) && request.RefreshToken.Length is >=30 and <=256,
             "refreshToken");
-        return repository.Logout(ModuleRules.UserId(principal),ModuleRules.Hash(request.RefreshToken),ct);
+        if (!long.TryParse(principal.FindFirst("sid")?.Value, out var sessionId) || sessionId <= 0)
+            throw new DomainException(DomainErrors.Unauthorized());
+        return repository.Logout(ModuleRules.UserId(principal),sessionId,ct);
     }
     private static string GenerateRefresh() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(48))
         .TrimEnd('=').Replace('+','-').Replace('/','_');

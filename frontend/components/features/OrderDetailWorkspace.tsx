@@ -46,7 +46,7 @@ export function OrderDetailWorkspace({initialOrder}:{initialOrder:Row}){
     :status==='DELIVERED'?<p>This order is marked as delivered.</p>
     :status==='REFUNDED'?<p>This order is marked as refunded. Refund details are not provided by this endpoint.</p>
     :<p>Additional payment information is not available from this order summary.</p>}
-   <p className="hint">The current order-detail API does not return product-line details, payment transaction IDs, or a shipping address snapshot. Those details are not inferred.</p>
+   <p className="hint">Open your invoice below to review each item, confirm delivery or request a return.</p>
    <Link href="/shop" className="btn btn-secondary">Continue shopping</Link>
   </aside></div>
   {canHaveShipment&&<div className="panel order-shipment-panel"><div className="medical-section-header"><div><h2>Shipment tracking</h2><p>Carrier and tracking references reported by the fulfillment service.</p></div>

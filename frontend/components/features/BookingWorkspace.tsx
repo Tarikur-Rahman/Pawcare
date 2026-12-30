@@ -29,7 +29,8 @@ const ACTION_NOTICE:Record<AppointmentAction,string>={
 const NEED_CONFIRMATION:AppointmentAction[]=['cancel','reject','no-show'];
 
 type PendingAction={id:string;kind:AppointmentAction};
-export function BookingWorkspace({vet=false}:{vet?:boolean}){
+export function BookingWorkspace({vet=false,initialVetId=''}:{vet?:boolean;initialVetId?:string}){
+ const [editing,setEditing]=useState<Row|null>(null);
  const [appointments,setAppointments]=useState<Row[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
@@ -123,22 +124,25 @@ export function BookingWorkspace({vet=false}:{vet?:boolean}){
         <p><CalendarClock size={15} aria-hidden="true"/> {formatAppointmentTime(str(appointment,'startsAt'))} – {formatAppointmentTime(str(appointment,'endsAt'))}</p>
         {!vet&&<p>Veterinarian: {vetNames.get(vetId)||`#${vetId}`}</p>}
         {str(appointment,'reason')&&<p className="appointment-reason">Reason: {str(appointment,'reason')}</p>}
-        <small className="hint">Booking #{id}</small>
+        <small className="hint">Booking #{id}</small> {vet&&id&&<Link className="inline-link" href={"/vet/records/"+encodeURIComponent(id)}>Visit summary</Link>}
        </div>
        <div className="appointment-actions">
         {confirmation?<div className="appointment-confirm"><span>Are you sure you want to {confirmation.kind==='no-show'?'mark this visit as no-show':confirmation.kind==='reject'?'reject this request':'cancel this appointment'}?</span>
          <Button type="button" variant="danger" disabled={!!busyId} loading={busyId===id} onClick={()=>void act(id,confirmation.kind)}>Confirm {confirmation.kind==='no-show'?'no-show':confirmation.kind}</Button>
          <Button type="button" variant="ghost" disabled={!!busyId} onClick={()=>setPending(null)}>Keep appointment</Button>
         </div>:actions.map(kind=><Button key={kind} type="button" variant={NEED_CONFIRMATION.includes(kind)?'danger':'secondary'} disabled={!!busyId} loading={busyId===id} onClick={()=>NEED_CONFIRMATION.includes(kind)?(setPending({id,kind}),setActionError(''),setNotice('')):void act(id,kind)}>{ACTION_LABEL[kind]}</Button>)}
+        {!vet&&!confirmation&&actions.includes('cancel')&&Date.parse(str(appointment,'startsAt'))>Date.now()&&
+         <Button type="button" variant="secondary" onClick={()=>{setEditing(appointment);document.getElementById('booking-panel')?.scrollIntoView({block:'start'});}}>Reschedule</Button>}
         {!actions.length&&<span className="hint">No actions available</span>}
        </div>
       </li>;
      })}</ul>}
    </div>
-   {!vet&&<aside className="panel appointment-booking-panel">
+   {!vet&&<aside id="booking-panel" className="panel appointment-booking-panel">
     {lookupLoading?<p role="status" className="hint">Loading pets and veterinarians…</p>:
      lookupError?<ErrorState message={lookupError} onRetry={()=>setLookupRefresh(n=>n+1)}/>:
-     <><AppointmentBookingForm pets={pets} vets={vets} onBooked={reload}/>
+     <><AppointmentBookingForm initialVetId={initialVetId} key={editing?appointmentId(editing):'new'+initialVetId} editing={editing} onCancel={()=>setEditing(null)}
+       pets={pets} vets={vets} onBooked={()=>{if(editing){setEditing(null);setNotice('New time requested. Waiting for vet confirmation.');}reload();}}/>
       {!pets.length&&<Link href="/pets" className="inline-link">Manage pets</Link>}</>}
    </aside>}
   </div>

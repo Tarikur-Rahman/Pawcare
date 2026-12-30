@@ -1,0 +1,130 @@
+[
+  {
+    "photo": 0,
+    "category": "Adoption",
+    "title": "Milo",
+    "description": "Ginger domestic shorthair · 2 years · Male · Dhanmondi",
+    "detail": "Healthy, vaccinated and neutered. Loves sunny windows and quiet homes.",
+    "price": 0
+  },
+  {
+    "photo": 1,
+    "category": "Adoption",
+    "title": "Maple",
+    "description": "Golden retriever · 3 years · Female · Uttara",
+    "detail": "Vaccinated and healthy. Enjoys long walks and needs daily exercise.",
+    "price": 0
+  },
+  {
+    "photo": 2,
+    "category": "Marketplace",
+    "title": "Pip",
+    "description": "Budgerigar · Male · Banani",
+    "detail": "Hand-raised, 6 months old. Available for welfare-checked inquiries.",
+    "price": 1800
+  },
+  {
+    "photo": 3,
+    "category": "Marketplace",
+    "title": "Snow",
+    "description": "Persian cat · Female · Mirpur",
+    "detail": "One year old. Needs regular brushing. Available for inquiries.",
+    "price": 12000
+  },
+  {
+    "photo": 4,
+    "category": "Lost & found",
+    "title": "Lost · Kaju",
+    "description": "Brown puppy · Lalmatia · 18 December 2026",
+    "detail": "White chest, blue collar. Last seen near the park.",
+    "price": 0
+  },
+  {
+    "photo": 5,
+    "category": "Lost & found",
+    "title": "Found · Grey tabby",
+    "description": "Cat · Gulshan · 20 December 2026",
+    "detail": "Striped tail, green eyes and a white chin.",
+    "price": 0
+  },
+  {
+    "photo": 6,
+    "category": "Veterinarians",
+    "title": "Dr Nila Rahman",
+    "description": "DVM · Feline medicine · Dhaka",
+    "detail": "Sun–Thu, 9 am–1 pm · 30 minute consultations",
+    "price": 850
+  },
+  {
+    "photo": 7,
+    "category": "Veterinarians",
+    "title": "Dr Arif Hasan",
+    "description": "DVM, MS · Canine care · Dhaka",
+    "detail": "Sat–Wed, 1 pm–5 pm · 30 minute consultations",
+    "price": 1000
+  },
+  {
+    "photo": 8,
+    "category": "Store",
+    "title": "Salmon cat kibble",
+    "description": "Whisker Bay · Cat food · 1 kg",
+    "detail": "Adult dry food in a resealable pouch. 24 in stock.",
+    "price": 890
+  },
+  {
+    "photo": 9,
+    "category": "Store",
+    "title": "Chicken & rice",
+    "description": "Trail Bowl · Dog food · 2 kg",
+    "detail": "Dry adult dog food. 12 in stock.",
+    "price": 1490
+  },
+  {
+    "photo": 10,
+    "category": "Store",
+    "title": "Millet seed mix",
+    "description": "Wing & Leaf · Bird food · 500 g",
+    "detail": "Mixed seeds for small birds. 16 in stock.",
+    "price": 320
+  },
+  {
+    "photo": 11,
+    "category": "Store",
+    "title": "Mini biscuits",
+    "description": "Trail Bowl · Treats · 150 g",
+    "detail": "Crunchy dog training rewards. 18 in stock.",
+    "price": 270
+  },
+  {
+    "photo": 12,
+    "category": "Store",
+    "title": "Cotton tug rope",
+    "description": "Playtime · Toys",
+    "detail": "Braided cotton with knotted ends. 11 in stock.",
+    "price": 390
+  },
+  {
+    "photo": 13,
+    "category": "Store",
+    "title": "Soft grip brush",
+    "description": "Coat Club · Grooming",
+    "detail": "Curved handle and stainless pins. 8 in stock.",
+    "price": 620
+  },
+  {
+    "photo": 14,
+    "category": "Store",
+    "title": "Unscented paw balm",
+    "description": "Soft Steps · Healthcare · 40 g",
+    "detail": "Protective wax for paw pads. 14 in stock.",
+    "price": 490
+  },
+  {
+    "photo": 15,
+    "category": "Store",
+    "title": "Cloud bed",
+    "description": "Nap Nest · Beds & accessories · 55 cm",
+    "detail": "Washable plush cushion with a raised edge. 5 in stock.",
+    "price": 2190
+  }
+]

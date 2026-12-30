@@ -14,9 +14,11 @@ public sealed class OrderRepository(ModuleDb db)
         created_at AS ""createdAt"" FROM ORDERS WHERE user_id=:user_id AND order_id=:id",
         ModuleRules.P(("user_id",user),("id",id)),ct);
 
-    public async Task<object> Checkout(long user,long addressId,string key,CancellationToken ct) =>
+    public async Task<object> Checkout(long user,long addressId,string key,CancellationToken ct,string? promo=null,bool cod=false) =>
       await db.Transaction<object>(async (conn,tx)=> {
-        var hash=ModuleRules.Hash($"CHECKOUT:{user}:{addressId}");
+        var code=promo?.Trim().ToUpperInvariant()??"";
+        ModuleRules.Check(code is "" or "PAW10","promo","Unknown promotion.");
+        var hash=ModuleRules.Hash($"CHECKOUT:{user}:{addressId}"+(cod||code!=""?$":{code}:{cod}":""));
         var existing=await db.One(@"SELECT request_hash,state,response_ref FROM IDEMPOTENCY_KEYS
             WHERE user_id=:user_id AND operation='CHECKOUT' AND key_value=:key FOR UPDATE",
             ModuleRules.P(("user_id",user),("key",key)),ct,conn,tx);
@@ -58,6 +60,9 @@ public sealed class OrderRepository(ModuleDb db)
             ModuleRules.Conflict(qty is >0 and <=999);
             subtotal=checked(subtotal+checked(qty*ModuleRules.Id(line,"PRICE_MINOR")));
         }
+        var discount=code=="PAW10"?subtotal/10:0L;
+        var shipping=currency=="BDT" && subtotal<200000?6000L:0L;
+        var total=checked(subtotal-discount+shipping);
         var snapshot=JsonSerializer.Serialize(new {
             recipientName=address!["RECIPIENT_NAME"],phone=address["PHONE_E164"],
             line1=address["LINE_1"],line2=address["LINE_2"],city=address["CITY"],
@@ -65,10 +70,10 @@ public sealed class OrderRepository(ModuleDb db)
         ModuleRules.Check(snapshot.Length<4000,"shippingAddress");
         var number="PC-"+Guid.NewGuid().ToString("N").ToUpperInvariant();
         var orderId=await db.InsertId(@"INSERT INTO ORDERS(order_number,user_id,shipping_address_id,shipping_address_snapshot,
-           subtotal_minor,shipping_minor,tax_minor,discount_minor,total_minor,currency)
-           VALUES (:number,:user_id,:address,:snapshot,:subtotal,0,0,0,:total,:currency)",
+           subtotal_minor,shipping_minor,tax_minor,discount_minor,total_minor,currency,payment_choice)
+           VALUES (:number,:user_id,:address,:snapshot,:subtotal,:shipping,0,:discount,:total,:currency,:choice)",
            ModuleRules.P(("number",number),("user_id",user),("address",addressId),("snapshot",snapshot),
-             ("subtotal",subtotal),("total",subtotal),("currency",currency)),"order_id",ct,conn,tx);
+             ("subtotal",subtotal),("shipping",shipping),("discount",discount),("total",total),("choice",cod?"COD":"UNPAID"),("currency",currency)),"order_id",ct,conn,tx);
         // Conditional reservations prevent overselling, even between concurrent shoppers.
         foreach(var line in lines)
         {
@@ -93,7 +98,7 @@ public sealed class OrderRepository(ModuleDb db)
         await db.Execute(@"UPDATE IDEMPOTENCY_KEYS SET state='COMPLETED',response_ref=:ref
             WHERE user_id=:user_id AND operation='CHECKOUT' AND key_value=:key",
             ModuleRules.P(("ref",orderId.ToString(CultureInfo.InvariantCulture)),("user_id",user),("key",key)),ct,conn,tx);
-        return new { id=orderId,orderNumber=number,status="PLACED",totalMinor=subtotal,currency,
+        return new { id=orderId,orderNumber=number,status="PLACED",totalMinor=total,currency,
             paymentStatus="NOT_PAID",replayed=false };
       },ct);
 

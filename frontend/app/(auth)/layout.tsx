@@ -1,2 +1,16 @@
-import Link from 'next/link';
-export default function Layout({children}:{children:React.ReactNode}){return <main id="main-content" className="auth-shell"><div className="auth-aside"><Link href="/" className="brand brand-light"><span className="brand-icon">🐾</span> PawCare</Link><div><span className="eyebrow">A LITTLE MORE LOVE, EVERY DAY</span><h1>A happier life starts with thoughtful care.</h1><p>Everything your companion needs, in one welcoming place.</p></div><p className="auth-aside-footer">Pet wellness · Adoption · Lost & found · Food store</p></div><section className="auth-content">{children}</section></main>;}
+import {Footer} from '@/components/layout/Footer';
+import {Brand} from '@/components/layout/Brand';
+import {companions} from '@/lib/pawcare/companions';
+
+export default function Layout({children}:{children:React.ReactNode}){
+ return <><main id="main-content" className="auth-shell">
+  <aside className="auth-aside">
+   <Brand/>
+   <div className="auth-message">
+    <h2>Everyday care,<br/>made simpler.</h2>
+    <div className="companions" aria-hidden="true" dangerouslySetInnerHTML={{__html:companions}}/>
+   </div>
+  </aside>
+  <section className="auth-content">{children}</section>
+ </main><Footer/></>;
+}
